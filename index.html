@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>СвітлоВдома — графік відключень світла ДТЕК для Android</title>
+<meta name="description" content="СвітлоВдома — Android-застосунок, який показує, чи є світло за вашою адресою, тримає графік відключень ДТЕК на сьогодні й завтра та попереджає про межі графіка." />
+<meta name="theme-color" content="#0b0b12" />
+<style>
+  :root{
+    --bg:#0b0b12;
+    --bg-2:#101019;
+    --card:rgba(255,255,255,.045);
+    --card-hover:rgba(255,255,255,.075);
+    --border:rgba(255,255,255,.09);
+    --text:#ecebf2;
+    --muted:#a3a1b3;
+    --violet:#7c5cff;
+    --blue:#3b82f6;
+    --grad:linear-gradient(135deg,#7c5cff 0%,#3b82f6 100%);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 520px at 12% -8%,rgba(124,92,255,.20),transparent 60%),
+      radial-gradient(760px 460px at 92% 4%,rgba(59,130,246,.16),transparent 62%),
+      var(--bg);
+    color:var(--text);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+  /* header */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(11,11,18,.78);
+    border-bottom:1px solid var(--border);
+  }
+  .nav{display:flex;align-items:center;gap:28px;height:68px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;letter-spacing:-.02em}
+  .brand img{width:34px;height:34px;border-radius:10px}
+  .nav-links{display:flex;gap:22px;margin-left:auto;font-size:14.5px;color:var(--muted)}
+  .nav-links a{transition:color .18s}
+  .nav-links a:hover{color:var(--text)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 20px;border-radius:12px;font-weight:600;font-size:14.5px;
+    border:1px solid transparent;transition:transform .16s,box-shadow .2s,background .2s;
+    white-space:nowrap;
+  }
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(98,84,255,.32)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(98,84,255,.45)}
+  .btn-ghost{background:var(--card);border-color:var(--border);color:var(--text)}
+  .btn-ghost:hover{background:var(--card-hover);transform:translateY(-2px)}
+  .nav .btn{padding:9px 16px}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:82px 0 64px}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
+    border:1px solid var(--border);background:var(--card);padding:6px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#38d39f;box-shadow:0 0 10px #38d39f}
+  h1{font-size:clamp(34px,4.6vw,56px);line-height:1.06;letter-spacing:-.03em;margin:0 0 20px;font-weight:800}
+  h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:17.5px;color:var(--muted);max-width:56ch;margin:0 0 30px}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+  .hero-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+  .hero-meta b{color:var(--text);font-weight:600}
+
+  /* phone mockup */
+  .phone-wrap{display:flex;justify-content:center;position:relative}
+  .phone-wrap::before{
+    content:"";position:absolute;inset:6% 12% 10% 12%;
+    background:var(--grad);filter:blur(70px);opacity:.28;border-radius:50%;
+  }
+  .phone{
+    position:relative;width:300px;padding:10px;border-radius:42px;
+    background:linear-gradient(160deg,#26263a,#14141f);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.10);
+  }
+  .phone img{border-radius:33px;width:100%}
+
+  /* sections */
+  section{padding:64px 0}
+  .sec-head{margin-bottom:34px}
+  .kicker{
+    font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:#9b8cff;font-weight:700;margin-bottom:12px;
+  }
+  h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.025em;margin:0 0 12px;font-weight:800}
+  .sec-head p{color:var(--muted);margin:0;max-width:62ch}
+
+  /* features */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:24px;transition:transform .18s,border-color .18s,background .18s;
+  }
+  .card:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.42);background:var(--card-hover)}
+  .icon{
+    width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.28);
+    font-size:20px;margin-bottom:16px;
+  }
+  .card h3{font-size:16.5px;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .shot{text-align:center}
+  .shot .phone{width:100%;max-width:240px;margin-inline:auto;padding:7px;border-radius:32px}
+  .shot .phone img{border-radius:26px}
+  .shot figcaption{margin-top:14px;font-size:14px;color:var(--muted)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .step{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;
+    position:relative;overflow:hidden;
+  }
+  .step::after{
+    content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--grad);
+  }
+  .num{
+    font-size:13px;font-weight:700;color:#9b8cff;letter-spacing:.1em;margin-bottom:10px;
+  }
+  .step h3{margin:0 0 8px;font-size:16px;font-weight:700}
+  .step p{margin:0;color:var(--muted);font-size:14.5px}
+
+  /* cta */
+  .cta{
+    margin:20px 0 0;padding:44px;border-radius:24px;text-align:center;
+    background:
+      radial-gradient(600px 260px at 50% 0%,rgba(124,92,255,.22),transparent 70%),
+      var(--bg-2);
+    border:1px solid var(--border);
+  }
+  .cta h2{margin-bottom:10px}
+  .cta p{color:var(--muted);margin:0 0 26px}
+  .cta .hero-actions{justify-content:center;margin-bottom:0}
+
+  /* footer */
+  footer{border-top:1px solid var(--border);padding:34px 0;margin-top:40px}
+  .foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+  .foot .brand{font-size:15px}
+  .foot .brand img{width:26px;height:26px;border-radius:8px}
+  .foot-links{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+  .foot-links a:hover{color:var(--text)}
+  .note{margin-top:18px;font-size:12.5px;color:#75738a;max-width:70ch}
+
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr;gap:44px;padding-top:56px}
+    .phone-wrap{order:-1}
+    .grid,.steps{grid-template-columns:repeat(2,1fr)}
+    .gallery{grid-template-columns:repeat(2,1fr)}
+    .nav-links{display:none}
+  }
+  @media (max-width:620px){
+    .grid,.steps,.gallery{grid-template-columns:1fr}
+    .hero{padding:40px 0 32px}
+    section{padding:44px 0}
+    .cta{padding:30px 20px}
+    .foot-links{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <img src="assets/logo.png" alt="СвітлоВдома" />
+      <span>СвітлоВдома</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">Можливості</a>
+      <a href="#screens">Скріншоти</a>
+      <a href="#install">Встановлення</a>
+      <a href="https://github.com/Fetayu/svitlovdoma-app" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <a class="btn btn-primary" href="https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.0/SvitloVdoma-v1.0.0.apk">Завантажити APK</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="pill"><span class="dot"></span> Версія 1.0.0 · Android 8.0+</div>
+      <h1>Світло у вашому домі — <span>без здогадок</span></h1>
+      <p class="lead">
+        Застосунок сам питає сайт ДТЕК і показує однією карткою, чи є світло за вашою адресою.
+        Графік на сьогодні й завтра, підказки адреси з довідника ДТЕК і попередження
+        на межі відключення — без браузера й без ручних перевірок.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.0/SvitloVdoma-v1.0.0.apk">Завантажити v1.0.0 (.apk)</a>
+        <a class="btn btn-ghost" href="https://github.com/Fetayu/svitlovdoma-app" target="_blank" rel="noopener">Відкрити на GitHub</a>
+      </div>
+      <div class="hero-meta">
+        <span><b>1,7 МБ</b> — розмір APK</span>
+        <span><b>~646 КБ</b> — одна перевірка</span>
+        <span><b>15–180 хв</b> — інтервал перевірки</span>
+      </div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone">
+        <img src="assets/screenshot_1.png" alt="Головний екран СвітлоВдома зі статусом світла" />
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Можливості</div>
+        <h2>Що вміє застосунок</h2>
+        <p>Усе, що є у версії 1.0.0 — без обіцянок із майбутнього.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">💡</div>
+          <h3>Статус світла за адресою</h3>
+          <p>Картка показує «Світло є» або «Світла немає», причину відключення та час, до якого ДТЕК обіцяє повернути світло.</p>
+        </div>
+        <div class="card">
+          <div class="icon">📅</div>
+          <h3>Графік на сьогодні й завтра</h3>
+          <p>Лише підтверджений графік ДТЕК, розбитий на інтервали з тривалістю кожного. Вкладки «Сьогодні» та «Завтра».</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔔</div>
+          <h3>Сповіщення на межі графіка</h3>
+          <p>Застосунок попереджає, коли за графіком світло має зникнути або повернутися, — не треба перевіряти самому.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🏠</div>
+          <h3>Кілька адрес і груп</h3>
+          <p>Дім, квартира, адреса батьків — окремими вкладками. Якщо будинок живлять дві лінії, обираєте свою групу.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔎</div>
+          <h3>Підказки адреси</h3>
+          <p>Місто, вулиця й будинок підставляються з довідника ДТЕК. Сайт не розуміє помилок, тому підказки економлять спроби.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🪫</div>
+          <h3>Ощадливий фон</h3>
+          <p>Перевірка кожні 15, 30, 60 або 180 хвилин. Сторінка вантажиться без картинок, стилів і аналітики — близько 646 КБ.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Скріншоти</div>
+        <h2>Як це виглядає</h2>
+        <p>Справжні екрани застосунку на реальних даних ДТЕК.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot" style="margin:0">
+          <div class="phone"><img src="assets/screenshot_1.png" alt="Головний екран зі статусом світла" /></div>
+          <figcaption>Головний екран</figcaption>
+        </figure>
+        <figure class="shot" style="margin:0">
+          <div class="phone"><img src="assets/screenshot_2.png" alt="Графік відключень і вибір групи" /></div>
+          <figcaption>Графік і групи</figcaption>
+        </figure>
+        <figure class="shot" style="margin:0">
+          <div class="phone"><img src="assets/screenshot_3.png" alt="Налаштування застосунку" /></div>
+          <figcaption>Налаштування</figcaption>
+        </figure>
+        <figure class="shot" style="margin:0">
+          <div class="phone"><img src="assets/screenshot_4.png" alt="Введення адреси з підказками" /></div>
+          <figcaption>Адреса з підказками</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Встановлення</div>
+        <h2>Три кроки на Android</h2>
+        <p>Застосунок ставиться з APK-файлу, Play Market не потрібен.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">КРОК 1</div>
+          <h3>Завантажте APK</h3>
+          <p>Відкрийте сторінку релізу на телефоні й завантажте <b>SvitloVdoma-v1.0.0.apk</b>.</p>
+        </div>
+        <div class="step">
+          <div class="num">КРОК 2</div>
+          <h3>Дозвольте встановлення</h3>
+          <p>Відкрийте файл і дозвольте браузеру встановлювати застосунки — Android запитає це один раз.</p>
+        </div>
+        <div class="step">
+          <div class="num">КРОК 3</div>
+          <h3>Додайте адресу</h3>
+          <p>Запустіть застосунок, дозвольте сповіщення й оберіть місто, вулицю та будинок зі списку.</p>
+        </div>
+      </div>
+
+      <div class="cta">
+        <h2>Світло буде під контролем</h2>
+        <p>Завантажте версію 1.0.0 і додайте свою адресу — графік з'явиться за кілька секунд.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.0/SvitloVdoma-v1.0.0.apk">Завантажити v1.0.0 (.apk)</a>
+          <a class="btn btn-ghost" href="https://github.com/Fetayu/svitlovdoma-app/releases" target="_blank" rel="noopener">Усі релізи</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top">
+        <img src="assets/logo.png" alt="СвітлоВдома" />
+        <span>СвітлоВдома</span>
+      </a>
+      <span>v1.0.0 · Android 8.0+</span>
+      <div class="foot-links">
+        <a href="https://github.com/Fetayu/svitlovdoma-app" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Fetayu/svitlovdoma-app/releases" target="_blank" rel="noopener">Релізи</a>
+        <a href="https://t.me/+Uj0K_Bin2IoxZjAy" target="_blank" rel="noopener">Telegram</a>
+      </div>
+    </div>
+    <p class="note">
+      Дані беруться з офіційного сайту ДТЕК Дніпровські електромережі. Застосунок не є офіційним
+      продуктом ДТЕК і не гарантує точність графіка — у критичних випадках перевіряйте сайт.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
