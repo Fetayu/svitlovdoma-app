@@ -8,7 +8,7 @@
 Застосунок сам питає ДТЕК, показує, чи є світло зараз, і тримає перед очима
 графік відключень на сьогодні й завтра.
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-FFD60A?style=flat-square&labelColor=012A6A)](https://github.com/Fetayu/svitlovdoma-app/releases)
+[![Release](https://img.shields.io/badge/release-v1.0.1-FFD60A?style=flat-square&labelColor=012A6A)](https://github.com/Fetayu/svitlovdoma-app/releases)
 [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&labelColor=012A6A)](#завантажити-світловдома-100)
 [![License](https://img.shields.io/badge/license-not%20specified-lightgrey?style=flat-square&labelColor=012A6A)](https://github.com/Fetayu/svitlovdoma-app)
 [![Status](https://img.shields.io/badge/status-active-brightgreen?style=flat-square&labelColor=012A6A)](https://github.com/Fetayu/svitlovdoma-app/releases)
@@ -21,15 +21,24 @@
 
 </div>
 
-## Завантажити СвітлоВдома 1.0.0
+## Завантажити СвітлоВдома 1.0.1
 
 | Платформа | Файл | Як встановити |
 | --- | --- | --- |
-| Android 8.0+ (API 26) | [SvitloVdoma-v1.0.0.apk](https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.0/SvitloVdoma-v1.0.0.apk) | Завантажте APK на телефон і відкрийте його |
+| Android 8.0+ (API 26) | [SvitloVdoma-v1.0.1.apk](https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.1/SvitloVdoma-v1.0.1.apk) | Завантажте APK на телефон і відкрийте його |
 
-Файл важить близько 1,9 МБ. Контрольна сума SHA-256 вказана в нотатках до релізу, там же лежать усі версії: [сторінка релізів](https://github.com/Fetayu/svitlovdoma-app/releases).
+Файл важить близько 1,9 МБ. Усі версії та нотатки до них — на [сторінці релізів](https://github.com/Fetayu/svitlovdoma-app/releases).
 
-## Що є у версії 1.0.0
+## Що змінилося у 1.0.1
+
+- **Застосунок більше не падає на старті.** Правила R8 не давали WorkManager і Room створити базу даних — через це перша версія закривалася одразу після запуску.
+- **Фонова перевірка ДТЕК більше не зависає** на «Перевіряю…»: WorkManager не міг створити об'єкт для злиття даних задачі.
+- **Порожня картка адреси після згортання форми** — прибрано подвійну анімацію, яка лишала картку розтягнутою.
+- **Заголовок «СвітлоВдома»** замість «Світло», з автопідбором розміру на вузьких екранах.
+- **Підказки адреси** — скруглений список із рамкою, вищі рядки, обмежена висота: більше не розтягується на пів екрана.
+- **GitHub і Telegram у налаштуваннях** тепер кнопки з іконками, а не просто текст.
+
+## Що є у версії 1.0.1
 
 | Можливість | Як спробувати |
 | --- | --- |
@@ -64,7 +73,7 @@
 
 ## Як встановити APK
 
-1. Відкрийте [сторінку релізу](https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.0/SvitloVdoma-v1.0.0.apk) на телефоні й завантажте `SvitloVdoma-v1.0.0.apk`.
+1. Відкрийте [сторінку релізу](https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.1/SvitloVdoma-v1.0.1.apk) на телефоні й завантажте `SvitloVdoma-v1.0.1.apk`.
 2. Якщо браузер попереджає про небезпечний файл, підтвердьте завантаження: APK не з Play Market, тому Android його так позначає.
 3. Відкрийте завантажений файл. Система запитає дозвіл на встановлення з цього джерела — увімкніть його для браузера й поверніться назад.
 4. Натисніть «Встановити» і дочекайтеся завершення.
