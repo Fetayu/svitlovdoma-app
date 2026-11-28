@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | Android 8.0+ (API 26) | [SvitloVdoma-v1.0.0.apk](https://github.com/Fetayu/svitlovdoma-app/releases/download/v1.0.0/SvitloVdoma-v1.0.0.apk) | Завантажте APK на телефон і відкрийте його |
 
-Файл важить близько 1,7 МБ. Усі версії, нотатки до них і сам APK лежать на [сторінці релізів](https://github.com/Fetayu/svitlovdoma-app/releases).
+Файл важить близько 1,9 МБ. Контрольна сума SHA-256 вказана в нотатках до релізу, там же лежать усі версії: [сторінка релізів](https://github.com/Fetayu/svitlovdoma-app/releases).
 
 ## Що є у версії 1.0.0
 
